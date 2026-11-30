@@ -9,7 +9,7 @@ The whole system would use bangladesh BDT System and bangladesh local time and d
 The system should record and save all actions with all provided data and user identity in the database.
 
 ================================================================================
-Full Application Plan
+Full Application Plan and UI Plan
 ================================================================================
 
 -------------------
@@ -198,29 +198,54 @@ changing location
 an input field to crud Product category,
 input field to crud expense category 
 
+
+
 """"""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+
+--------
+UI
+________
+
+Core Theme Behavior: Minimalist Navy & Ice Blue design system with full Light and Dark mode support (defaulting to light mode, persisting user preference, and applying smooth 150ms color transitions). All colors are managed centrally as semantic design tokens with 0.5rem default rounded corners and translucent opacity variants for pills, badges, and hover highlights.
+Light Mode Palette:
+Surfaces & Text: #F6FAFD page background, #FFFFFF cards/popovers/sidebar, #0A1931 primary text, #3E688C muted text, #E4EFF7 secondary surfaces, #EAF2F9 muted surfaces, #D5E5F2 borders.
+Brand & Interactive States: #1A3D63 primary buttons (with #F6FAFD text, hovering to #0A1931), #B3CFE5 soft accents, input borders, and active sidebar backgrounds (with #0A1931 active text), and #4A7FA7 focus rings and secondary brand accents.
+Dark Mode Palette:
+Surfaces & Text: #0A1931 page background, #112642 cards/popovers, #0D1F3A sidebar, #F6FAFD primary text, #B3CFE5 muted text and sidebar links, #163354 muted containers, #1A3D63 secondary surfaces and borders.
+Brand & Interactive States: #B3CFE5 primary buttons and focus rings (with #0A1931 button text, brightening to #F6FAFD on hover), #1A3D63 accent and active sidebar backgrounds (with #F6FAFD active text), and #4A7FA7 input outlines.
+Status, Data Visualization & Printing:
+Business Statuses (Light / Dark): Success #059669 / #34D399, Warning #D97706 / #FBBF24, Danger & Destructive #DC2626 / #F87171, Info #4A7FA7 / #B3CFE5, Pending #CA8A04 / #FACC15.
+Chart Colors: Light (#1A3D63, #4A7FA7, #0D9488, #D97706, #B3CFE5) and Dark (#B3CFE5, #4A7FA7, #2DD4BF, #FBBF24, #F6FAFD).
+Print Mode: Hides non-essential interface controls and prints black text (#000000) on a transparent background for receipts and documents.
+
 
 
 ====================================================================
 Security
 ====================================================================
 Admin should have all the permission 
-Assistant should have permission to view and add Income and Expense not able to curd anything in the admin panel  nor should open the dropdown from user icon. 
+Assistant should have permission to view and add Income and Expense not able to curd anything in the admin panel nor have access to the admin panel or owner panel ,but should open the dropdown from user icon without owener panel link just show logout option. 
 Admin Panel and its all pages and actions should have frontend role guard and all the endpoint for admin panel should also have role guard
 Assistant would have its feature in the fronted and all backend endpoint should have role guard
 All other are guest who can see home products and services without any requirements.
 
 
-================================================================================
-Stack Plan and UI, UX and  Logic and Convention
-================================================================================
--------
-Logic
--------
 
-All sells will deduct product available quantity till zero
-All income expense will be added and processed, calculated and stored in the database and show in the dashboard in all cards and lists
-All course related income should be calculated for every student with their due fee amount 
+
+
+
+================================================================================
+Stack Plan and UX and  Logic and Convention
+================================================================================
+-------------------------------
+Logic and Workings
+------------------------------
+All sells will deduct product available quantity both in database and frontend till zero and show a toast warning message if user tries to sell more than available quantity.
+All income, expense will be added in their own respective total and processed, calculated and stored in the database and show in the dashboard in all respective cards and lists
+All course related income  should be calculated for every student with their due fee amount and will be deducted from due and store income in total income.
+all actions should be recorded with additinal info about current user
+
 ---------------
 Convention 
 ----------------
@@ -260,21 +285,7 @@ these will be saved in env file
 create a seeding function for seeding initial data like product,services, courses, students, sales, income, expense
 and seed it if no data is present and put it in a specific MockDataSeeds folder
 
---------
-UI
-________
 
-Core Theme Behavior: Minimalist Navy & Ice Blue design system with full Light and Dark mode support (defaulting to light mode, persisting user preference, and applying smooth 150ms color transitions). All colors are managed centrally as semantic design tokens with 0.5rem default rounded corners and translucent opacity variants for pills, badges, and hover highlights.
-Light Mode Palette:
-Surfaces & Text: #F6FAFD page background, #FFFFFF cards/popovers/sidebar, #0A1931 primary text, #3E688C muted text, #E4EFF7 secondary surfaces, #EAF2F9 muted surfaces, #D5E5F2 borders.
-Brand & Interactive States: #1A3D63 primary buttons (with #F6FAFD text, hovering to #0A1931), #B3CFE5 soft accents, input borders, and active sidebar backgrounds (with #0A1931 active text), and #4A7FA7 focus rings and secondary brand accents.
-Dark Mode Palette:
-Surfaces & Text: #0A1931 page background, #112642 cards/popovers, #0D1F3A sidebar, #F6FAFD primary text, #B3CFE5 muted text and sidebar links, #163354 muted containers, #1A3D63 secondary surfaces and borders.
-Brand & Interactive States: #B3CFE5 primary buttons and focus rings (with #0A1931 button text, brightening to #F6FAFD on hover), #1A3D63 accent and active sidebar backgrounds (with #F6FAFD active text), and #4A7FA7 input outlines.
-Status, Data Visualization & Printing:
-Business Statuses (Light / Dark): Success #059669 / #34D399, Warning #D97706 / #FBBF24, Danger & Destructive #DC2626 / #F87171, Info #4A7FA7 / #B3CFE5, Pending #CA8A04 / #FACC15.
-Chart Colors: Light (#1A3D63, #4A7FA7, #0D9488, #D97706, #B3CFE5) and Dark (#B3CFE5, #4A7FA7, #2DD4BF, #FBBF24, #F6FAFD).
-Print Mode: Hides non-essential interface controls and prints black text (#000000) on a transparent background for receipts and documents.
 
 
 ---------------------------
@@ -328,9 +339,24 @@ Stationary And Computer House Management/
 ```
 
 ==========================================
-Clarify Instruction Removing Ambiguity
+Clarify Instructions Removing Ambiguity
 ==========================================
+specified the images that are going to used for logo hero or banner can be done by renaming the images
+https://github.com/Rashedul2001 this is the developer github profile 
+added facebook whastapp default links and add opening hour info and add functionality to change them in the site settings 
+set env with placeholder evn variable with placeholder values for now I will manually add them later
+use no api option for weather
+i'm using local mongodb with default settings
+add the dropdown just not able to go or see admin panel but can  see and use logout option  and admin panel actions  are only for admin just entering daily income expense via + icon is allowed by autheticated user like assistant and admin
+add student management to the owner panel sidebar
++ icon and its functionality will be available  on all public pages with only authentication 
+UI labels/navigation/buttons will use en and bn JSON translation files. For dynamic database records (Products, Services, Courses, Site Settings titles/subtitles, Categories), should the Admin enter both English & Bengali fields (so switching languages translates product names, titles, etc.)
 
+for the income expense bar chart 7 days will be like today and previous 6 days, the week will be dynamic not just fixed week days and for audit log only two tabs remove the 3rd tab option  and record transactions with the current user so we can show who enterd the data 
+if product is less than enterd quantity it should show toast message not letting entering the transaction but letting edting the modal continue,
+let user override final income ammount and save it as discounted price if price is less than actual total price with that transaction,
+create a field column in the database and in the frontend and show it as discounted price(for altered total amount change)  * all the let my client choose one or multiple transactions and print them in one invoice use your idea to make a system for this feature *  yes automatic
+14. 80 mm thermal post receipt layout 
 
 
 

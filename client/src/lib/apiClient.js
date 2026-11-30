@@ -1,10 +1,12 @@
-export const API_BASE_URL = import.meta.env.VITE_API_URL || '';
+const rawApiUrl = (import.meta.env.VITE_API_URL || '').trim();
+export const API_BASE_URL = rawApiUrl.replace(/\/+$/, '');
 
 export async function apiRequest(path, options = {}) {
   const { body, headers = {}, ...rest } = options;
   const isFormData = body instanceof FormData;
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(`${API_BASE_URL}${normalizedPath}`, {
     credentials: 'include',
     headers: {
       ...(isFormData ? {} : { 'Content-Type': 'application/json' }),

@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import { getAllowedOrigins } from './config/env.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -18,8 +18,9 @@ async function startServer() {
 
   const app = express();
   const port = Number(process.env.PORT || 5000);
-  const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+  const allowedOrigins = getAllowedOrigins();
 
+  app.set('trust proxy', 1);
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
@@ -27,7 +28,7 @@ async function startServer() {
   );
   app.use(
     cors({
-      origin: [clientUrl, 'http://localhost:5173', 'http://127.0.0.1:5173'],
+      origin: allowedOrigins,
       credentials: true,
     })
   );

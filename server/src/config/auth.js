@@ -3,6 +3,7 @@ import { mongodbAdapter } from 'better-auth/adapters/mongodb';
 import { admin } from 'better-auth/plugins/admin';
 import mongoose from 'mongoose';
 import { getMongoDb } from './db.js';
+import { getAllowedOrigins } from './env.js';
 import { sendPasswordResetEmail } from './email.js';
 
 let authInstance = null;
@@ -12,16 +13,22 @@ export function getAuth() {
 
   const client = mongoose.connection.getClient();
   const db = getMongoDb();
+  const baseURL = (process.env.BETTER_AUTH_URL || 'http://localhost:5000').trim().replace(/\/+$/, '');
+  const isCrossSiteHttps = process.env.NODE_ENV === 'production' || baseURL.startsWith('https://');
 
   authInstance = betterAuth({
     database: mongodbAdapter(db, { client, transaction: false }),
     secret: process.env.BETTER_AUTH_SECRET,
-    baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:5000',
-    trustedOrigins: [
-      process.env.CLIENT_URL || 'http://localhost:5173',
-      'http://localhost:5173',
-      'http://127.0.0.1:5173',
-    ],
+    baseURL,
+    trustedOrigins: getAllowedOrigins(),
+    advanced: isCrossSiteHttps
+      ? {
+          defaultCookieAttributes: {
+            sameSite: 'none',
+            secure: true,
+          },
+        }
+      : undefined,
     emailAndPassword: {
       enabled: true,
       disableSignUp: true,
