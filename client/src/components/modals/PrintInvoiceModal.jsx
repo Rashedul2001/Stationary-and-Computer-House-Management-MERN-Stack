@@ -57,11 +57,11 @@ export function PrintInvoiceModal({ open, onOpenChange }) {
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-semibold text-muted-foreground">{t('pos.selectTransactions')}</p>
               <div className="flex items-center gap-2">
-                <Badge variant="secondary">
+                <Badge variant="secondary" className="text-center">
                   {selectedIds.length} {t('pos.selectedCount')}
                 </Badge>
                 {selectedIds.length > 0 && (
-                  <Button type="button" variant="ghost" size="sm" onClick={() => setSelectedIds([])}>
+                  <Button type="button" variant="outline" size="sm" onClick={() => setSelectedIds([])}>
                     {t('pos.clearSelection')}
                   </Button>
                 )}

@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { fromNodeHeaders } from 'better-auth/node';
+import { verifyPassword } from 'better-auth/crypto';
 import { getAuth } from '../config/auth.js';
 import { getMongoDb } from '../config/db.js';
 import { uploadImageBuffer, deleteCloudinaryImage } from '../services/cloudinaryService.js';
@@ -84,7 +85,15 @@ export async function createUser(req, res, next) {
 export async function updateUser(req, res, next) {
   try {
     const userId = req.params.id;
-    const { name, email, password, role } = req.body;
+    const {
+      name,
+      email,
+      password = '',
+      previousPassword = '',
+      newPassword = '',
+      confirmPassword = '',
+      role,
+    } = req.body;
     const auth = getAuth();
     const headers = fromNodeHeaders(req.headers);
 
@@ -97,12 +106,60 @@ export async function updateUser(req, res, next) {
 
     const updateData = {};
     if (name && name.trim()) updateData.name = name.trim();
-    if (email && email.trim()) updateData.email = email.toLowerCase().trim();
+    if (email && email.trim()) {
+      const normalizedEmail = email.toLowerCase().trim();
+      const duplicate = await db
+        .collection('user')
+        .findOne({ email: normalizedEmail, _id: { $ne: current._id } });
+      if (duplicate) {
+        return sendError(res, 'A user with this email already exists.', 409);
+      }
+      updateData.email = normalizedEmail;
+    }
+
     if (role === 'admin' || role === 'assistant') {
-      if (String(current.id || current._id) === String(req.user.id) && role !== 'admin') {
-        return sendError(res, 'You cannot remove your own admin role.', 400);
+      if (current.role === 'admin' && role !== 'admin') {
+        const adminCount = await db.collection('user').countDocuments({ role: 'admin' });
+        if (adminCount <= 1) {
+          return sendError(
+            res,
+            'Cannot change role to assistant because at least one admin must remain in the system.',
+            400
+          );
+        }
       }
       updateData.role = role;
+    }
+
+    const nextPasswordInput = newPassword || password;
+    const wantsPasswordChange = Boolean(previousPassword || nextPasswordInput || confirmPassword);
+
+    if (wantsPasswordChange) {
+      if (!nextPasswordInput || nextPasswordInput.length < 6) {
+        return sendError(res, 'New password must be at least 6 characters.', 400);
+      }
+      if (nextPasswordInput !== confirmPassword) {
+        return sendError(res, 'New password and confirmation password do not match.', 400);
+      }
+      if (current.role === 'admin') {
+        if (!previousPassword) {
+          return sendError(res, 'Previous password is required to change an admin password.', 400);
+        }
+        const userIdVariants = [current._id, String(current._id), ...(current.id ? [current.id] : [])];
+        const credentialAccount = await db.collection('account').findOne({
+          providerId: 'credential',
+          userId: { $in: userIdVariants },
+        });
+        const validPrevious =
+          Boolean(credentialAccount?.password) &&
+          (await verifyPassword({
+            hash: credentialAccount.password,
+            password: previousPassword,
+          }));
+        if (!validPrevious) {
+          return sendError(res, 'Previous password is incorrect.', 400);
+        }
+      }
     }
 
     let oldPublicId = '';
@@ -113,14 +170,18 @@ export async function updateUser(req, res, next) {
       updateData.imagePublicId = uploaded.publicId;
     }
 
-    const updated = await auth.api.adminUpdateUser({
-      body: { userId, data: updateData },
-      headers,
-    });
-
-    if (password && password.trim().length >= 6) {
+    // Update password before role update so self-demotion in the same request still passes admin authorization.
+    if (wantsPasswordChange) {
       await auth.api.setUserPassword({
-        body: { userId, newPassword: password.trim() },
+        body: { userId, newPassword: nextPasswordInput },
+        headers,
+      });
+    }
+
+    let updated = null;
+    if (Object.keys(updateData).length > 0) {
+      updated = await auth.api.adminUpdateUser({
+        body: { userId, data: updateData },
         headers,
       });
     }
@@ -134,7 +195,7 @@ export async function updateUser(req, res, next) {
       entityType: 'User',
       entityId: userId,
       summary: `Updated user ${updateData.email || current.email}`,
-      dataSnapshot: { userId, ...updateData, passwordUpdated: Boolean(password) },
+      dataSnapshot: { userId, ...updateData, passwordUpdated: wantsPasswordChange },
       user: req.user,
     });
 
@@ -157,6 +218,13 @@ export async function deleteUser(req, res, next) {
       : { id: userId };
     const target = await db.collection('user').findOne(objectIdQuery);
     if (!target) return sendError(res, 'User not found.', 404);
+
+    if (target.role === 'admin') {
+      const adminCount = await db.collection('user').countDocuments({ role: 'admin' });
+      if (adminCount <= 1) {
+        return sendError(res, 'Cannot delete the last remaining admin.', 400);
+      }
+    }
 
     const auth = getAuth();
     await auth.api.removeUser({

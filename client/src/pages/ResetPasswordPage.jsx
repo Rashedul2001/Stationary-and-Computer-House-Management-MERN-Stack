@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { apiClient } from '@/lib/apiClient';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 
 export function ResetPasswordPage() {
@@ -55,8 +55,7 @@ export function ResetPasswordPage() {
           <form onSubmit={handleReset} className="space-y-4">
             <div className="space-y-1.5">
               <Label>{t('auth.newPassword')}</Label>
-              <Input
-                type="password"
+              <PasswordInput
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 required
@@ -64,8 +63,7 @@ export function ResetPasswordPage() {
             </div>
             <div className="space-y-1.5">
               <Label>{t('auth.confirmPassword')}</Label>
-              <Input
-                type="password"
+              <PasswordInput
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required

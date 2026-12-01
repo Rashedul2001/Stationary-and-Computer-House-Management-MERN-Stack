@@ -14,6 +14,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 
 export function LoginModal({ open, onOpenChange }) {
@@ -94,9 +95,8 @@ export function LoginModal({ open, onOpenChange }) {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="login-password">{t('auth.password')}</Label>
-              <Input
+              <PasswordInput
                 id="login-password"
-                type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"

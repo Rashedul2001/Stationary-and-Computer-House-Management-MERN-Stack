@@ -44,12 +44,23 @@ export function ServiceSaleModal({ open, onOpenChange }) {
     }
   }, [search, services]);
 
-  const qtyNum = Math.max(1, Number.parseInt(quantity, 10) || 1);
-  const calculatedTotal = selectedService ? Number((selectedService.cost * qtyNum).toFixed(2)) : 0;
+  const computeTotal = (service, qtyInput) => {
+    const qty = Math.max(1, Number.parseInt(qtyInput, 10) || 1);
+    return service ? Number((service.cost * qty).toFixed(2)) : 0;
+  };
 
-  useEffect(() => {
-    setTotalAmount(String(calculatedTotal));
-  }, [calculatedTotal]);
+  const qtyNum = Math.max(1, Number.parseInt(quantity, 10) || 1);
+  const calculatedTotal = computeTotal(selectedService, quantity);
+
+  const handleSelectService = (service) => {
+    setSelectedService(service);
+    setTotalAmount(String(computeTotal(service, quantity)));
+  };
+
+  const handleQuantityChange = (nextQuantity) => {
+    setQuantity(nextQuantity);
+    setTotalAmount(String(computeTotal(selectedService, nextQuantity)));
+  };
 
   const mutation = useMutation({
     mutationFn: (payload) => apiClient.post('/api/pos/incomes/service', payload),
@@ -60,6 +71,7 @@ export function ServiceSaleModal({ open, onOpenChange }) {
       queryClient.invalidateQueries({ queryKey: ['admin-logs'] });
       setSelectedService(null);
       setQuantity('1');
+      setTotalAmount('0');
       setCustomerName('');
       setDetails('');
       setSearch('');
@@ -118,7 +130,7 @@ export function ServiceSaleModal({ open, onOpenChange }) {
                       itemRefs.current[s._id] = el;
                     }}
                     type="button"
-                    onClick={() => setSelectedService(s)}
+                    onClick={() => handleSelectService(s)}
                     className={`w-full flex items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm cursor-pointer transition-colors ${
                       isSelected
                         ? 'bg-primary text-primary-foreground'
@@ -137,9 +149,9 @@ export function ServiceSaleModal({ open, onOpenChange }) {
             </div>
           </div>
 
-          <div className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-sm flex items-center justify-between">
-            <span className="text-muted-foreground">{t('pos.selectedItem')}:</span>
-            <span className="font-semibold">
+          <div className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-sm flex items-center justify-between gap-2">
+            <span className="text-muted-foreground shrink-0">{t('pos.selectedItem')}:</span>
+            <span className="font-semibold truncate text-right">
               {selectedService ? pickBilingual(selectedService.name, lang) : t('pos.noneSelected')}
             </span>
           </div>
@@ -151,15 +163,15 @@ export function ServiceSaleModal({ open, onOpenChange }) {
                 type="number"
                 min="1"
                 value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
+                onChange={(e) => handleQuantityChange(e.target.value)}
                 required
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="flex items-center justify-between">
+              <Label className="flex items-center justify-between min-h-5">
                 <span>{t('pos.totalAmount')}</span>
                 {isDiscounted && (
-                  <Badge variant="warning" className="text-[10px]">
+                  <Badge variant="warning" className="text-[10px] py-0">
                     {t('pos.discountedPrice')}
                   </Badge>
                 )}

@@ -1,5 +1,16 @@
 export const DHAKA_TZ = 'Asia/Dhaka';
 
+export function toDhakaInputDate(dateInput = new Date()) {
+  const dt = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  if (Number.isNaN(dt.getTime())) return '';
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: DHAKA_TZ,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(dt);
+}
+
 export function formatDhakaDateTime(dateInput, language = 'en') {
   if (!dateInput) return '---';
   const dt = new Date(dateInput);
