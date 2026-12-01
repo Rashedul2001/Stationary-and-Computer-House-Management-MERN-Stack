@@ -3,9 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { FaCloudUploadAlt, FaEdit, FaPlus, FaTrash, FaUserCircle } from 'react-icons/fa';
+import { FaCloudUploadAlt, FaEdit, FaPlus, FaTrash } from 'react-icons/fa';
 import { apiClient } from '@/lib/apiClient';
 import { useAuth } from '@/hooks/useAuth';
+import { UserAvatar } from '@/components/common/UserAvatar';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -205,11 +206,14 @@ export function AdminUsersPage() {
               return (
                 <TableRow key={u.id}>
                   <TableCell className="flex items-center gap-3">
-                    {u.image ? (
-                      <img src={u.image} alt={u.name} className="h-9 w-9 rounded-full object-cover border border-border" />
-                    ) : (
-                      <FaUserCircle className="h-9 w-9 text-muted-foreground" />
-                    )}
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center">
+                      <UserAvatar
+                        src={u.image}
+                        alt={u.name}
+                        className="border border-border"
+                        iconClassName="h-9 w-9 text-muted-foreground"
+                      />
+                    </span>
                     <span className="font-medium text-sm">{u.name}</span>
                   </TableCell>
                   <TableCell className="text-xs">{u.email}</TableCell>

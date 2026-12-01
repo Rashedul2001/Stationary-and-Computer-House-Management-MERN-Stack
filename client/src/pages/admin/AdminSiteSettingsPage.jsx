@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { FaCloudUploadAlt, FaPlus, FaTrash } from 'react-icons/fa';
 import { apiClient } from '@/lib/apiClient';
-import { useSiteSettings } from '@/hooks/useSiteSettings';
+import { useSiteSettings, writeCachedSiteSettings } from '@/hooks/useSiteSettings';
 import { pickBilingual } from '@/utils/bilingual';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -50,8 +50,12 @@ export function AdminSiteSettingsPage() {
 
   const saveSettingsMutation = useMutation({
     mutationFn: (payload) => apiClient.put('/api/admin/settings', payload),
-    onSuccess: () => {
+    onSuccess: (updated) => {
       toast.success('Site settings saved');
+      if (updated) {
+        writeCachedSiteSettings(updated);
+        queryClient.setQueryData(['public-settings'], updated);
+      }
       queryClient.invalidateQueries({ queryKey: ['public-settings'] });
       queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
     },
@@ -64,6 +68,8 @@ export function AdminSiteSettingsPage() {
       toast.success('Hero image uploaded to Cloudinary');
       setHeroPreview(updated.heroImageUrl);
       setHeroFile(null);
+      writeCachedSiteSettings(updated);
+      queryClient.setQueryData(['public-settings'], updated);
       queryClient.invalidateQueries({ queryKey: ['public-settings'] });
     },
     onError: (err) => toast.error(err.message),
