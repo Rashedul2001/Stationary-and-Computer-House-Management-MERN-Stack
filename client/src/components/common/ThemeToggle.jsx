@@ -11,7 +11,7 @@ export function ThemeToggle() {
       size="icon"
       onClick={toggleTheme}
       aria-label="Toggle theme"
-      className="h-9 w-9 shrink-0"
+      className="h-8 w-8 sm:h-9 sm:w-9 shrink-0"
     >
       {theme === 'dark' ? <FaSun className="h-4 w-4 text-[var(--status-warning)]" /> : <FaMoon className="h-4 w-4" />}
     </Button>

@@ -25,7 +25,7 @@ import { pickBilingual } from '@/utils/bilingual';
 import { formatDhakaDateTime, getDhakaLiveClock } from '@/utils/formatDate';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { DatePickerWithRange } from '@/components/ui/date-picker';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -79,8 +79,10 @@ export function AdminDashboardPage() {
   };
 
   const applyCustomDateRange = () => {
-    if (!fromInput || !toInput) return;
-    setAppliedRange({ from: fromInput, to: toInput });
+    if (!fromInput) return;
+    const resolvedTo = toInput || fromInput;
+    if (!toInput) setToInput(resolvedTo);
+    setAppliedRange({ from: fromInput, to: resolvedTo });
     setRange('date_range');
     setIncomePage(1);
     setExpensePage(1);
@@ -153,21 +155,25 @@ export function AdminDashboardPage() {
             </div>
 
             {range === 'date_range' && (
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <Input
-                  type="date"
-                  value={fromInput}
-                  onChange={(e) => setFromInput(e.target.value)}
-                  className="w-auto h-9 text-xs"
+              <div className="flex flex-wrap items-end gap-2 pt-1">
+                <DatePickerWithRange
+                  from={fromInput}
+                  to={toInput}
+                  onChange={({ from, to }) => {
+                    setFromInput(from);
+                    setToInput(to);
+                  }}
+                  label={t('admin.dashboard.dateRange')}
+                  placeholder={t('admin.crud.selectDate')}
+                  language={lang}
                 />
-                <span className="text-xs text-muted-foreground">→</span>
-                <Input
-                  type="date"
-                  value={toInput}
-                  onChange={(e) => setToInput(e.target.value)}
-                  className="w-auto h-9 text-xs"
-                />
-                <Button type="button" size="sm" onClick={applyCustomDateRange}>
+                <Button
+                  type="button"
+                  size="sm"
+                  className="h-10"
+                  disabled={!fromInput}
+                  onClick={applyCustomDateRange}
+                >
                   {t('admin.dashboard.applyRange')}
                 </Button>
               </div>

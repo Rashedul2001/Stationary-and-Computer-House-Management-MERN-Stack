@@ -6,9 +6,10 @@ import { FaEdit, FaPlus, FaTrash } from 'react-icons/fa';
 import { apiClient } from '@/lib/apiClient';
 import { useCurrency } from '@/hooks/useCurrency';
 import { pickBilingual } from '@/utils/bilingual';
-import { formatDhakaDate } from '@/utils/formatDate';
+import { formatDhakaDate, toDhakaInputDate } from '@/utils/formatDate';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -78,7 +79,7 @@ export function AdminStudentsPage() {
     setForm({
       ...emptyForm,
       courseId: courses[0]?._id || '',
-      enrolledAt: new Date().toISOString().slice(0, 10),
+      enrolledAt: toDhakaInputDate(),
     });
     setModalOpen(true);
   };
@@ -91,7 +92,7 @@ export function AdminStudentsPage() {
       email: st.email || '',
       address: st.address || '',
       courseId: st.courseId || '',
-      enrolledAt: st.enrolledAt ? new Date(st.enrolledAt).toISOString().slice(0, 10) : '',
+      enrolledAt: st.enrolledAt ? toDhakaInputDate(st.enrolledAt) : '',
       initialPayment: '0',
       dueFee: String(st.dueFee),
     });
@@ -229,10 +230,11 @@ export function AdminStudentsPage() {
               </div>
               <div className="space-y-1">
                 <Label>{t('admin.crud.enrolledAt')}</Label>
-                <Input
-                  type="date"
+                <DatePicker
                   value={form.enrolledAt}
-                  onChange={(e) => setForm({ ...form, enrolledAt: e.target.value })}
+                  onChange={(ymd) => setForm({ ...form, enrolledAt: ymd })}
+                  placeholder={t('admin.crud.selectDate')}
+                  language={lang}
                 />
               </div>
             </div>

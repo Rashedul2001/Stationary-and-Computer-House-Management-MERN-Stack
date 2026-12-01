@@ -47,18 +47,31 @@ export function ProductSaleModal({ open, onOpenChange }) {
     }
   }, [search, products]);
 
-  // Auto-calculate total when product, wholesale toggle, or quantity changes
-  const unitPrice = selectedProduct
-    ? isWholesale
-      ? selectedProduct.wholesalePrice
-      : selectedProduct.retailPrice
-    : 0;
-  const qtyNum = Math.max(1, Number.parseInt(quantity, 10) || 1);
-  const calculatedTotal = Number((unitPrice * qtyNum).toFixed(2));
+  // Auto-calculate total synchronously with user actions to avoid 1-frame discount flash / modal bounce
+  const getUnitPrice = (product, wholesale) =>
+    product ? (wholesale ? product.wholesalePrice : product.retailPrice) : 0;
+  const computeTotal = (product, wholesale, qtyInput) => {
+    const qty = Math.max(1, Number.parseInt(qtyInput, 10) || 1);
+    return Number((getUnitPrice(product, wholesale) * qty).toFixed(2));
+  };
 
-  useEffect(() => {
-    setTotalAmount(String(calculatedTotal));
-  }, [calculatedTotal]);
+  const unitPrice = getUnitPrice(selectedProduct, isWholesale);
+  const calculatedTotal = computeTotal(selectedProduct, isWholesale, quantity);
+
+  const handleSelectProduct = (product) => {
+    setSelectedProduct(product);
+    setTotalAmount(String(computeTotal(product, isWholesale, quantity)));
+  };
+
+  const handleWholesaleChange = (checked) => {
+    setIsWholesale(checked);
+    setTotalAmount(String(computeTotal(selectedProduct, checked, quantity)));
+  };
+
+  const handleQuantityChange = (nextQuantity) => {
+    setQuantity(nextQuantity);
+    setTotalAmount(String(computeTotal(selectedProduct, isWholesale, nextQuantity)));
+  };
 
   const mutation = useMutation({
     mutationFn: (payload) => apiClient.post('/api/pos/incomes/product', payload),
@@ -70,6 +83,7 @@ export function ProductSaleModal({ open, onOpenChange }) {
       queryClient.invalidateQueries({ queryKey: ['admin-logs'] });
       setSelectedProduct(null);
       setQuantity('1');
+      setTotalAmount('0');
       setCustomerName('');
       setDetails('');
       setSearch('');
@@ -145,7 +159,7 @@ export function ProductSaleModal({ open, onOpenChange }) {
                       itemRefs.current[p._id] = el;
                     }}
                     type="button"
-                    onClick={() => setSelectedProduct(p)}
+                    onClick={() => handleSelectProduct(p)}
                     className={`w-full flex items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm cursor-pointer transition-colors ${
                       isSelected
                         ? 'bg-primary text-primary-foreground'
@@ -170,28 +184,26 @@ export function ProductSaleModal({ open, onOpenChange }) {
             </div>
           </div>
 
-          <div className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-sm flex items-center justify-between">
-            <span className="text-muted-foreground">{t('pos.selectedItem')}:</span>
-            <span className="font-semibold text-foreground">
+          <div className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-sm flex items-center justify-between gap-2">
+            <span className="text-muted-foreground shrink-0">{t('pos.selectedItem')}:</span>
+            <span className="font-semibold text-foreground truncate text-right">
               {selectedProduct ? pickBilingual(selectedProduct.name, lang) : t('pos.noneSelected')}
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3 min-h-[46px]">
             <div className="flex items-center gap-2 text-sm">
               <span className={!isWholesale ? 'font-semibold text-primary' : 'text-muted-foreground'}>
                 {t('pos.retail')}
               </span>
-              <Switch checked={isWholesale} onCheckedChange={setIsWholesale} />
+              <Switch checked={isWholesale} onCheckedChange={handleWholesaleChange} />
               <span className={isWholesale ? 'font-semibold text-primary' : 'text-muted-foreground'}>
                 {t('pos.wholesale')}
               </span>
             </div>
-            {selectedProduct && (
-              <span className="text-sm font-semibold">
-                {formatBDT(unitPrice)} / {t('products.units')}
-              </span>
-            )}
+            <span className="text-sm font-semibold whitespace-nowrap tabular-nums">
+              {selectedProduct ? `${formatBDT(unitPrice)} / ${t('products.units')}` : '---'}
+            </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -201,15 +213,15 @@ export function ProductSaleModal({ open, onOpenChange }) {
                 type="number"
                 min="1"
                 value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
+                onChange={(e) => handleQuantityChange(e.target.value)}
                 required
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="flex items-center justify-between">
+              <Label className="flex items-center justify-between min-h-5">
                 <span>{t('pos.totalAmount')}</span>
                 {isDiscounted && (
-                  <Badge variant="warning" className="text-[10px]">
+                  <Badge variant="warning" className="text-[10px] py-0">
                     {t('pos.discountedPrice')}
                   </Badge>
                 )}

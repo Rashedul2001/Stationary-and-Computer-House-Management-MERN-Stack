@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { FaBars, FaSignOutAlt, FaUserCircle, FaUserShield } from 'react-icons/fa';
+import { FaBars, FaSignOutAlt, FaUserShield } from 'react-icons/fa';
 import logoImg from '@/assets/logo.png';
 import { useAuth } from '@/hooks/useAuth';
 import { authClient } from '@/lib/authClient';
@@ -19,11 +19,12 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { ThemeToggle } from './ThemeToggle';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import { UserAvatar } from './UserAvatar';
 import { LoginModal } from '../modals/LoginModal';
 
 export function Navbar() {
   const { t } = useTranslation();
-  const { user, isAuthenticated, isAdmin } = useAuth();
+  const { user, isPending, isAuthenticated, isAdmin } = useAuth();
   const navigate = useNavigate();
   const [loginOpen, setLoginOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -48,12 +49,12 @@ export function Navbar() {
   return (
     <>
       <header className="no-print sticky top-0 z-40 w-full border-b border-border bg-card/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-1.5 sm:gap-2 px-2.5 sm:px-6">
           {/* Left: Mobile Menu + Logo */}
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="md:hidden h-9 w-9 shrink-0" aria-label="Open menu">
+                <Button variant="ghost" size="icon" className="md:hidden h-8 w-8 sm:h-9 sm:w-9 shrink-0" aria-label="Open menu">
                   <FaBars className="h-4 w-4" />
                 </Button>
               </SheetTrigger>
@@ -83,11 +84,11 @@ export function Navbar() {
               </SheetContent>
             </Sheet>
 
-            <Link to="/" className="flex items-center gap-2 shrink-0">
+            <Link to="/" className="flex items-center gap-2 shrink-0 min-w-0">
               <img
                 src={logoImg}
                 alt="LIKPH"
-                className="h-9 sm:h-11 w-auto max-w-[130px] sm:max-w-[175px] object-contain rounded bg-white px-1.5 py-0.5"
+                className="h-8 sm:h-11 w-auto max-w-[96px] sm:max-w-[175px] object-contain rounded bg-white px-1 sm:px-1.5 py-0.5"
               />
             </Link>
           </div>
@@ -113,19 +114,20 @@ export function Navbar() {
           </nav>
 
           {/* Right: Language, Theme, Auth */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <LanguageSwitcher />
             <ThemeToggle />
 
-            {isAuthenticated ? (
+            {isPending ? (
+              <div
+                aria-label="Loading user"
+                className="h-8 w-8 sm:h-9 sm:w-9 rounded-full border border-border bg-muted animate-pulse shrink-0"
+              />
+            ) : isAuthenticated ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="icon" className="h-9 w-9 rounded-full overflow-hidden p-0">
-                    {user?.image ? (
-                      <img src={user.image} alt={user.name} className="h-full w-full object-cover" />
-                    ) : (
-                      <FaUserCircle className="h-5 w-5 text-primary" />
-                    )}
+                  <Button variant="outline" size="icon" className="h-8 w-8 sm:h-9 sm:w-9 rounded-full overflow-hidden p-0">
+                    <UserAvatar src={user?.image} alt={user?.name} />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-60">
@@ -154,7 +156,7 @@ export function Navbar() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button size="sm" onClick={() => setLoginOpen(true)} className="h-9 px-3 text-xs sm:text-sm">
+              <Button size="sm" onClick={() => setLoginOpen(true)} className="h-8 sm:h-9 px-2.5 sm:px-3 text-xs sm:text-sm">
                 {t('nav.login')}
               </Button>
             )}

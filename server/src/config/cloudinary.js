@@ -2,13 +2,21 @@ import { v2 as cloudinary } from 'cloudinary';
 
 const PLACEHOLDERS = new Set(['', 'your_cloud_name', 'your_api_key', 'your_api_secret']);
 
+function getCloudinaryCredentials() {
+  return {
+    cloudName: (process.env.CLOUDINARY_CLOUD_NAME || '').trim(),
+    apiKey: (process.env.CLOUDINARY_API_KEY || '').trim(),
+    apiSecret: (process.env.CLOUDINARY_API_SECRET || '').trim(),
+  };
+}
+
 export function isCloudinaryConfigured() {
-  const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } = process.env;
+  const { cloudName, apiKey, apiSecret } = getCloudinaryCredentials();
   return (
-    Boolean(CLOUDINARY_CLOUD_NAME && CLOUDINARY_API_KEY && CLOUDINARY_API_SECRET) &&
-    !PLACEHOLDERS.has(CLOUDINARY_CLOUD_NAME) &&
-    !PLACEHOLDERS.has(CLOUDINARY_API_KEY) &&
-    !PLACEHOLDERS.has(CLOUDINARY_API_SECRET)
+    Boolean(cloudName && apiKey && apiSecret) &&
+    !PLACEHOLDERS.has(cloudName) &&
+    !PLACEHOLDERS.has(apiKey) &&
+    !PLACEHOLDERS.has(apiSecret)
   );
 }
 
@@ -16,10 +24,11 @@ export function configureCloudinary() {
   if (!isCloudinaryConfigured()) {
     return false;
   }
+  const { cloudName, apiKey, apiSecret } = getCloudinaryCredentials();
   cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET,
+    cloud_name: cloudName,
+    api_key: apiKey,
+    api_secret: apiSecret,
     secure: true,
   });
   return true;

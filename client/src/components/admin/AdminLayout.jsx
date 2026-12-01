@@ -11,7 +11,6 @@ import {
   FaHome,
   FaSignOutAlt,
   FaTools,
-  FaUserCircle,
   FaUserGraduate,
   FaUsers,
 } from 'react-icons/fa';
@@ -31,10 +30,11 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
+import { UserAvatar } from '@/components/common/UserAvatar';
 
 export function AdminLayout() {
   const { t } = useTranslation();
-  const { user } = useAuth();
+  const { user, isPending } = useAuth();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -124,10 +124,10 @@ export function AdminLayout() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="icon" className="h-9 w-9 rounded-full overflow-hidden p-0">
-                  {user?.image ? (
-                    <img src={user.image} alt={user.name} className="h-full w-full object-cover" />
+                  {isPending ? (
+                    <span className="h-full w-full rounded-full bg-muted animate-pulse" aria-hidden="true" />
                   ) : (
-                    <FaUserCircle className="h-5 w-5 text-primary" />
+                    <UserAvatar src={user?.image} alt={user?.name} />
                   )}
                 </Button>
               </DropdownMenuTrigger>

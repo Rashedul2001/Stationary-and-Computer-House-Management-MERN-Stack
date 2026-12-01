@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useReactToPrint } from 'react-to-print';
-import { FaPrint } from 'react-icons/fa';
+import { FaPrint, FaSearchPlus } from 'react-icons/fa';
 import { apiClient } from '@/lib/apiClient';
 import { useAuth } from '@/hooks/useAuth';
 import { useSiteSettings } from '@/hooks/useSiteSettings';
@@ -24,7 +24,12 @@ export function PrintInvoiceModal({ open, onOpenChange }) {
   const { data: settings } = useSiteSettings();
   const [search, setSearch] = useState('');
   const [selectedIds, setSelectedIds] = useState([]);
+  const [zoomEnabled, setZoomEnabled] = useState(false);
+  const [isHovering, setIsHovering] = useState(false);
+  const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
   const receiptRef = useRef(null);
+  const previewBoxRef = useRef(null);
+  const zoomWrapperRef = useRef(null);
 
   const { data: incomes = [] } = useQuery({
     queryKey: ['pos-incomes', search],
@@ -41,11 +46,36 @@ export function PrintInvoiceModal({ open, onOpenChange }) {
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
+  const handleOpenChange = (next) => {
+    if (!next) {
+      setIsHovering(false);
+      setZoomEnabled(false);
+    }
+    onOpenChange(next);
+  };
+
+  const handlePreviewMouseMove = (e) => {
+    if (!zoomEnabled || !previewBoxRef.current || !zoomWrapperRef.current) return;
+    const box = previewBoxRef.current;
+    const boxRect = box.getBoundingClientRect();
+    const target = zoomWrapperRef.current;
+    const targetWidth = target.offsetWidth || boxRect.width;
+    const targetHeight = target.offsetHeight || boxRect.height;
+
+    const cursorX = e.clientX - boxRect.left - box.clientLeft - target.offsetLeft + box.scrollLeft;
+    const cursorY = e.clientY - boxRect.top - box.clientTop - target.offsetTop + box.scrollTop;
+
+    const x = Math.min(100, Math.max(0, (cursorX / targetWidth) * 100));
+    const y = Math.min(100, Math.max(0, (cursorY / targetHeight) * 100));
+    setZoomOrigin({ x, y });
+  };
+
   const selectedTransactions = incomes.filter((tx) => selectedIds.includes(tx._id));
   const previewList = selectedTransactions.length > 0 ? selectedTransactions : incomes.slice(0, 1);
+  const isZoomed = zoomEnabled && isHovering;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-3xl">
         <DialogHeader className="no-print">
           <DialogTitle>{t('pos.printInvoice')}</DialogTitle>
@@ -57,11 +87,11 @@ export function PrintInvoiceModal({ open, onOpenChange }) {
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-semibold text-muted-foreground">{t('pos.selectTransactions')}</p>
               <div className="flex items-center gap-2">
-                <Badge variant="secondary">
+                <Badge variant="secondary" className="text-center">
                   {selectedIds.length} {t('pos.selectedCount')}
                 </Badge>
                 {selectedIds.length > 0 && (
-                  <Button type="button" variant="ghost" size="sm" onClick={() => setSelectedIds([])}>
+                  <Button type="button" variant="outline" size="sm" onClick={() => setSelectedIds([])}>
                     {t('pos.clearSelection')}
                   </Button>
                 )}
@@ -110,22 +140,57 @@ export function PrintInvoiceModal({ open, onOpenChange }) {
 
           {/* Right: Live 80mm Thermal POS Receipt Preview */}
           <div className="space-y-2">
-            <p className="no-print text-xs font-semibold text-muted-foreground text-center">
-              {t('pos.invoicePreview')}
-            </p>
-            <div className="max-h-96 overflow-y-auto rounded-lg border border-border bg-muted/30 p-3">
-              <ThermalReceipt
-                ref={receiptRef}
-                transactions={previewList}
-                settings={settings}
-                currentUser={user}
-              />
+            <div className="no-print flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-muted-foreground">
+                {t('pos.invoicePreview')}
+              </p>
+              <Button
+                type="button"
+                variant={zoomEnabled ? 'default' : 'outline'}
+                size="sm"
+                aria-pressed={zoomEnabled}
+                onClick={() => {
+                  setZoomEnabled((prev) => {
+                    if (prev) setIsHovering(false);
+                    return !prev;
+                  });
+                }}
+                className="h-7 px-2.5 text-[11px] gap-1.5"
+              >
+                <FaSearchPlus className="h-3 w-3" />
+                <span>{t('pos.hoverZoom')}</span>
+              </Button>
+            </div>
+            <div
+              ref={previewBoxRef}
+              onMouseEnter={() => zoomEnabled && setIsHovering(true)}
+              onMouseMove={handlePreviewMouseMove}
+              onMouseLeave={() => setIsHovering(false)}
+              className={`relative max-h-96 overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable] rounded-lg border border-border bg-muted/30 p-3 ${
+                zoomEnabled ? 'cursor-zoom-in' : ''
+              }`}
+            >
+              <div
+                ref={zoomWrapperRef}
+                style={{
+                  transform: isZoomed ? 'scale(1.5)' : 'scale(1)',
+                  transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
+                }}
+                className="mx-auto w-full max-w-[302px] transition-transform duration-150 ease-out will-change-transform"
+              >
+                <ThermalReceipt
+                  ref={receiptRef}
+                  transactions={previewList}
+                  settings={settings}
+                  currentUser={user}
+                />
+              </div>
             </div>
           </div>
         </div>
 
         <DialogFooter className="no-print">
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+          <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
             {t('pos.cancelBtn')}
           </Button>
           <Button type="button" onClick={handlePrint} disabled={previewList.length === 0}>

@@ -19,7 +19,18 @@ export async function uploadImageBuffer(buffer, folder = 'laksam_it_house') {
         transformation: [{ quality: 'auto', fetch_format: 'auto' }],
       },
       (err, result) => {
-        if (err) return reject(err);
+        if (err) {
+          const msg = err.message || 'Cloudinary upload failed.';
+          const isAuthMismatch =
+            /invalid signature|api_secret mismatch|unknown api_key/i.test(msg);
+          const formattedError = new Error(
+            isAuthMismatch
+              ? 'Cloudinary authentication failed (Invalid Signature / API secret mismatch). Verify CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET in server/.env.'
+              : msg
+          );
+          formattedError.statusCode = isAuthMismatch ? 502 : err.http_code || 502;
+          return reject(formattedError);
+        }
         return resolve({
           url: result.secure_url,
           publicId: result.public_id,

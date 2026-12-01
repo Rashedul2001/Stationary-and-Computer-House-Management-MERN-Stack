@@ -135,7 +135,10 @@
     color: var(--foreground);
     font-family: 'Inter', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
     min-width: 320px;
-    overflow-x: hidden;
+  }
+
+  body {
+    overflow-x: clip;
   }
 }
 
